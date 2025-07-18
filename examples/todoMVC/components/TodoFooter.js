@@ -1,6 +1,4 @@
-/**
- * TodoMVC Footer Component - Contains filters and clear completed
- */
+// TodoMVC Footer Component - Contains filters and clear completed
 
 // DOM functions accessed through app.dom
 
