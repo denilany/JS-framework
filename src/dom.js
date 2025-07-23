@@ -15,12 +15,14 @@ export function h(tag, props = {}, children = []) {
     children = children != null ? [children] : [];
   }
   
-  // Process children to convert strings to text nodes
-  children = children.map(child => 
-    typeof child === 'string' || typeof child === 'number'
-      ? new VNode('#text', {}, [String(child)])
-      : child
-  );
+  // Process children to convert strings to text nodes and filter nulls
+  children = children
+    .filter(child => child != null)
+    .map(child => 
+      typeof child === 'string' || typeof child === 'number'
+        ? new VNode('#text', {}, [String(child)])
+        : child
+    );
   
   return new VNode(tag, props, children);
 }
@@ -34,6 +36,11 @@ export function render(vnode, container) {
 
 // Create real DOM from virtual node
 export function createDom(vnode) {
+  // Handle null/undefined vnodes
+  if (!vnode) {
+    return document.createTextNode('');
+  }
+  
   if (vnode.tag === '#text') {
     vnode.el = document.createTextNode(vnode.children[0]);
     return vnode.el;
@@ -45,8 +52,8 @@ export function createDom(vnode) {
   // Set properties
   setProps(el, vnode.props);
   
-  // Create children
-  vnode.children.forEach(child => {
+  // Create children, filtering out null/undefined
+  vnode.children.filter(child => child != null).forEach(child => {
     el.appendChild(createDom(child));
   });
   
@@ -121,6 +128,10 @@ function updateProps(el, oldProps, newProps) {
 
 // Update children elements
 function updateChildren(parentEl, oldChildren, newChildren) {
+  // Filter out null children
+  oldChildren = oldChildren.filter(child => child != null);
+  newChildren = newChildren.filter(child => child != null);
+  
   const minLen = Math.min(oldChildren.length, newChildren.length);
   
   // Update existing children
