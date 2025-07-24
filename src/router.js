@@ -37,7 +37,7 @@ export class Router {
   // Navigate to a route
   navigate(path, replace = false) {
     const method = replace ? 'replaceState' : 'pushState';
-    window[history][method]({}, '', path);
+    window.history[method]({}, '', path);
     this.handleRouteChange();
   }
   
