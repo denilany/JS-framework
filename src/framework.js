@@ -7,6 +7,9 @@ import { initEventSystem, registerEvents, processEventHandlers } from './events.
 // Initialize event system
 initEventSystem();
 
+// Make registerEvents globally available
+window.registerEvents = registerEvents;
+
 // Enhance DOM creation to handle events
 function enhancedCreateDom(vnode) {
   const el = originalCreateDom(vnode);
@@ -62,5 +65,3 @@ export {
   Router,
   createApp
 };
-
-
