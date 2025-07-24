@@ -142,6 +142,59 @@ function updateChildren(parentEl, oldChildren, newChildren) {
   oldChildren = oldChildren.filter(child => child != null);
   newChildren = newChildren.filter(child => child != null);
   
+  // Use keyed diffing if keys are present
+  const hasKeys = newChildren.some(child => child.key != null);
+  
+  if (hasKeys) {
+    updateChildrenWithKeys(parentEl, oldChildren, newChildren);
+  } else {
+    updateChildrenByPosition(parentEl, oldChildren, newChildren);
+  }
+}
+
+// Update children using keys for efficient diffing
+function updateChildrenWithKeys(parentEl, oldChildren, newChildren) {
+  const oldKeyMap = new Map();
+  oldChildren.forEach((child, index) => {
+    if (child.key != null) {
+      oldKeyMap.set(child.key, { child, index });
+    }
+  });
+  
+  const newKeySet = new Set(newChildren.map(child => child.key));
+  
+  // Remove old children that are no longer present
+  oldChildren.forEach(child => {
+    if (child.key != null && !newKeySet.has(child.key)) {
+      parentEl.removeChild(child.el);
+    }
+  });
+  
+  // Update or create new children
+  newChildren.forEach((newChild, index) => {
+    const oldEntry = oldKeyMap.get(newChild.key);
+    
+    if (oldEntry) {
+      // Update existing child
+      const patchedChild = patch(oldEntry.child, newChild, parentEl);
+      
+      // Move to correct position if needed
+      const currentIndex = Array.from(parentEl.children).indexOf(patchedChild.el);
+      if (currentIndex !== index) {
+        const referenceNode = parentEl.children[index] || null;
+        parentEl.insertBefore(patchedChild.el, referenceNode);
+      }
+    } else {
+      // Create new child
+      const newEl = createDom(newChild);
+      const referenceNode = parentEl.children[index] || null;
+      parentEl.insertBefore(newEl, referenceNode);
+    }
+  });
+}
+
+// Update children by position (fallback for non-keyed elements)
+function updateChildrenByPosition(parentEl, oldChildren, newChildren) {
   const minLen = Math.min(oldChildren.length, newChildren.length);
   
   // Update existing children
