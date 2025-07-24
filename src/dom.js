@@ -52,6 +52,11 @@ export function createDom(vnode) {
   // Set properties
   setProps(el, vnode.props);
   
+  // Register event handlers if present
+  if (vnode.props && vnode.props._handler && window.registerEvents) {
+    window.registerEvents(el, vnode.props._handler);
+  }
+  
   // Create children, filtering out null/undefined
   vnode.children.filter(child => child != null).forEach(child => {
     el.appendChild(createDom(child));
