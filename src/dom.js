@@ -108,6 +108,9 @@ function setProps(el, props) {
       // Skip internal properties
     } else if (key.startsWith('on')) {
       // Event handlers are managed by our event system
+    } else if (key === 'checked' || key === 'selected' || key === 'disabled') {
+      // Boolean properties should be set as DOM properties, not attributes
+      el[key] = props[key];
     } else {
       el.setAttribute(key, props[key]);
     }
@@ -121,6 +124,8 @@ function updateProps(el, oldProps, newProps) {
     if (!(key in newProps) && key !== 'key' && key !== '_handler') {
       if (key === 'className' || key === 'class') {
         el.className = '';
+      } else if (key === 'checked' || key === 'selected' || key === 'disabled') {
+        el[key] = false;
       } else if (!key.startsWith('on')) {
         el.removeAttribute(key);
       }
