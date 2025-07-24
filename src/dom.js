@@ -111,6 +111,9 @@ function setProps(el, props) {
     } else if (key === 'checked' || key === 'selected' || key === 'disabled') {
       // Boolean properties should be set as DOM properties, not attributes
       el[key] = props[key];
+    } else if (key === 'focus' && props[key]) {
+      // Custom focus management
+      setTimeout(() => el.focus(), 0);
     } else {
       el.setAttribute(key, props[key]);
     }
