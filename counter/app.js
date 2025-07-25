@@ -1,8 +1,29 @@
 import { createElement, createApp, Store } from '../src/framework.js';
 
+// Storage utilities
+const storage = {
+  save(key, data) {
+    try {
+      localStorage.setItem(key, JSON.stringify(data));
+    } catch (error) {
+      console.warn('Failed to save to localStorage:', error);
+    }
+  },
+  
+  load(key, defaultValue = 0) {
+    try {
+      const item = localStorage.getItem(key);
+      return item ? JSON.parse(item) : defaultValue;
+    } catch (error) {
+      console.warn('Failed to load from localStorage:', error);
+      return defaultValue;
+    }
+  }
+};
+
 // Initial state
 const initialState = {
-  count: 0
+  count: storage.load('count', 0),
 };
 
 // Create store
@@ -15,6 +36,9 @@ const actions = {
       ...state,
       count: state.count + 1
     }));
+
+    const newState = store.getState();
+    storage.save('count', newState.count);
   },
   
   decrement() {
@@ -22,6 +46,9 @@ const actions = {
       ...state,
       count: state.count - 1
     }));
+
+    const newState = store.getState();
+    storage.save('count', newState.count);
   },
   
   reset() {
@@ -29,6 +56,9 @@ const actions = {
       ...state,
       count: 0
     }));
+
+    const newState = store.getState();
+    storage.save('count', newState.count);
   }
 };
 

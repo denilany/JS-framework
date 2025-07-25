@@ -1,9 +1,30 @@
 import { createElement, createApp, Store, Router } from '../src/framework.js';
 
-// Initial state
+// Storage utilities
+const storage = {
+  save(key, data) {
+    try {
+      localStorage.setItem(key, JSON.stringify(data));
+    } catch (error) {
+      console.warn('Failed to save to localStorage:', error);
+    }
+  },
+  
+  load(key, defaultValue = 'all') {
+    try {
+      const item = localStorage.getItem(key);
+      return item ? JSON.parse(item) : defaultValue;
+    } catch (error) {
+      console.warn('Failed to load from localStorage:', error);
+      return defaultValue;
+    }
+  }
+};
+
+// Initial state with localStorage
 const initialState = {
-  todos: [],
-  filter: 'all'
+  todos: storage.load('todos', []),
+  filter: storage.load('filter', 'all')
 };
 
 // Create store
@@ -12,7 +33,7 @@ const store = new Store(initialState);
 // Create router
 const router = new Router();
 
-// Actions
+// Actions with persistence
 const actions = {
   addTodo(text) {
     if (!text.trim()) return;
@@ -29,6 +50,10 @@ const actions = {
         }
       ]
     }));
+       
+    // Save to localStorage
+    const newState = store.getState();
+    storage.save('todos', newState.todos);
   },
   
   toggleTodo(id) {
@@ -38,6 +63,9 @@ const actions = {
         todo.id === id ? { ...todo, completed: !todo.completed } : todo
       )
     }));
+
+    const newState = store.getState();
+    storage.save('todos', newState.todos);
   },
   
   removeTodo(id) {
@@ -45,6 +73,9 @@ const actions = {
       ...state,
       todos: state.todos.filter(todo => todo.id !== id)
     }));
+    
+    const newState = store.getState();
+    storage.save('todos', newState.todos);
   },
   
   editTodo(id) {
@@ -54,6 +85,9 @@ const actions = {
         todo.id === id ? { ...todo, editing: true } : { ...todo, editing: false }
       )
     }));
+    
+    const newState = store.getState();
+    storage.save('todos', newState.todos);
   },
   
   updateTodo(id, text) {
@@ -68,6 +102,9 @@ const actions = {
         todo.id === id ? { ...todo, text, editing: false } : todo
       )
     }));
+    
+    const newState = store.getState();
+    storage.save('todos', newState.todos);
   },
   
   cancelEdit(id) {
@@ -77,6 +114,9 @@ const actions = {
         todo.id === id ? { ...todo, editing: false } : todo
       )
     }));
+    
+    const newState = store.getState();
+    storage.save('todos', newState.todos);
   },
   
   clearCompleted() {
@@ -84,6 +124,9 @@ const actions = {
       ...state,
       todos: state.todos.filter(todo => !todo.completed)
     }));
+    
+    const newState = store.getState();
+    storage.save('todos', newState.todos);
   },
   
   setFilter(filter) {
@@ -91,6 +134,10 @@ const actions = {
       ...state,
       filter
     }));
+    
+    storage.save('filter', filter);
+    
+    storage.save('filter', filter);
   }
 };
 
@@ -131,7 +178,24 @@ function TodoApp(state) {
           });
         }
       }),
-      createElement('label', { for: 'toggle-all' }, ['Mark all as complete']),
+      createElement('label', { 
+        onclick: (e) => {
+          // Get fresh state data
+          const currentState = store.getState();
+          const currentTodos = currentState.todos;
+          const currentActiveTodos = currentTodos.filter(todo => !todo.completed);
+          
+          // Determine if we should mark all complete
+          const shouldMarkAllComplete = currentActiveTodos.length > 0;
+          
+          // Toggle todos that need to change state
+          currentTodos.forEach(todo => {
+            if (todo.completed !== shouldMarkAllComplete) {
+              actions.toggleTodo(todo.id);
+            }
+          });
+        }
+      }, ['Mark all as complete']),
       createElement('ul', { class: 'todo-list' }, 
         filteredTodos.map(todo => TodoItem(todo))
       )
