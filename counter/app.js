@@ -1,0 +1,63 @@
+import { createElement, createApp, Store } from '../src/framework.js';
+
+// Initial state
+const initialState = {
+  count: 0
+};
+
+// Create store
+const store = new Store(initialState);
+
+// Actions
+const actions = {
+  increment() {
+    store.updateState(state => ({
+      ...state,
+      count: state.count + 1
+    }));
+  },
+  
+  decrement() {
+    store.updateState(state => ({
+      ...state,
+      count: state.count - 1
+    }));
+  },
+  
+  reset() {
+    store.updateState(state => ({
+      ...state,
+      count: 0
+    }));
+  }
+};
+
+// Counter component
+function Counter(state) {
+  const { count } = state;
+  
+  return createElement('div', { class: 'counter-app' }, [
+    createElement('h1', {}, ['Counter App']),
+    createElement('div', { class: 'counter-display' }, [
+      createElement('span', { class: 'count' }, [count.toString()])
+    ]),
+    createElement('div', { class: 'counter-controls' }, [
+      createElement('button', {
+        class: 'btn btn-decrement',
+        onclick: () => actions.decrement()
+      }, ['-']),
+      createElement('button', {
+        class: 'btn btn-reset',
+        onclick: () => actions.reset()
+      }, ['Reset']),
+      createElement('button', {
+        class: 'btn btn-increment',
+        onclick: () => actions.increment()
+      }, ['+'])
+    ])
+  ]);
+}
+
+// Create and mount app
+const app = createApp(Counter, { store });
+app.mount('#app');
