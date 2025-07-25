@@ -131,7 +131,24 @@ function TodoApp(state) {
           });
         }
       }),
-      createElement('label', { for: 'toggle-all' }, ['Mark all as complete']),
+      createElement('label', { 
+        onclick: (e) => {
+          // Get fresh state data
+          const currentState = store.getState();
+          const currentTodos = currentState.todos;
+          const currentActiveTodos = currentTodos.filter(todo => !todo.completed);
+          
+          // Determine if we should mark all complete
+          const shouldMarkAllComplete = currentActiveTodos.length > 0;
+          
+          // Toggle todos that need to change state
+          currentTodos.forEach(todo => {
+            if (todo.completed !== shouldMarkAllComplete) {
+              actions.toggleTodo(todo.id);
+            }
+          });
+        }
+      }, ['Mark all as complete']),
       createElement('ul', { class: 'todo-list' }, 
         filteredTodos.map(todo => TodoItem(todo))
       )
