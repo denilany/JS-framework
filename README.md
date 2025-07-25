@@ -1,342 +1,317 @@
-# Mini Framework
+# Vanilla JS Framework
 
-A lightweight, modular JavaScript framework for building interactive web applications without external dependencies.
-
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/mini-framework)
-[![Coverage](https://img.shields.io/badge/coverage-80%25-yellow)](https://github.com/mini-framework)
-[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Bundle Size](https://img.shields.io/badge/bundle-72KB-green)](dist/)
+A lightweight, custom JavaScript frontend framework built from scratch without any external dependencies. This framework provides a complete solution for building modern single-page applications with virtual DOM, state management, routing, and custom event handling.
 
 ## Features
 
-### Core Features
-- 🏗️ **Modular Architecture** - Clean separation of concerns with zero dependencies
-- 🎯 **Virtual DOM** - Efficient DOM updates with intelligent diffing
-- ⚡ **Event System** - Delegated event handling with performance optimizations
-- 🔄 **Reactive State** - Immutable state with subscriptions and computed properties
-- 🛣️ **Advanced Routing** - History API and hash routing with guards and transitions
-- 📱 **Modern ES6+** - Built with modern JavaScript features
-
-### Advanced Features
-- 🧪 **Comprehensive Testing** - Full test suite with Vitest and coverage reporting
-- 📚 **Complete Documentation** - API docs, guides, and examples
-- 🔧 **Development Tools** - ESLint, Prettier, and build optimization
-- 🎨 **Helper Functions** - Convenient HTML element creation utilities
-- 🛡️ **Error Boundaries** - Robust error handling and recovery
-- ⚙️ **Performance** - Optimized for speed and memory efficiency
+- ✅ **Virtual DOM**: Efficient DOM manipulation with diffing algorithm
+- ✅ **State Management**: Centralized store with reactive updates
+- ✅ **Routing System**: Hash-based routing with browser history support
+- ✅ **Custom Event System**: Event delegation without direct `addEventListener` usage
+- ✅ **Component System**: Functional components with props and state
+- ✅ **TodoMVC Implementation**: Complete example application
 
 ## Quick Start
 
-### Basic Application
+1. Clone the repository
+2. Open `example/index.html` in your browser
+3. Start building with the framework!
+
+## Core Concepts
+
+### 1. Creating Elements
+
+Use the `createElement` function (aliased as `h`) to create virtual DOM elements:
 
 ```javascript
-import { MiniFramework } from './dist/mini-framework.js';
+import { createElement } from './src/framework.js';
 
-const app = new MiniFramework({
-  container: '#app',
-  state: { count: 0 },
-  debug: true
+// Simple element
+const heading = createElement('h1', {}, ['Hello World']);
+
+// Element with attributes
+const input = createElement('input', {
+  type: 'text',
+  placeholder: 'Enter text...',
+  class: 'my-input'
 });
 
-app.init();
-
-function Counter() {
-  const count = app.state.getState('count');
-  
-  return {
-    tag: 'div',
-    children: [
-      `Count: ${count}`,
-      {
-        tag: 'button',
-        attributes: {
-          onclick: () => app.state.setState('count', count + 1)
-        },
-        children: ['Increment']
-      }
-    ]
-  };
-}
-
-app.state.subscribe(() => app.render(Counter));
-app.render(Counter);
+// Nested elements
+const container = createElement('div', { class: 'container' }, [
+  createElement('h2', {}, ['Title']),
+  createElement('p', {}, ['This is a paragraph'])
+]);
 ```
 
-### Using Helper Functions
+### 2. Event Handling
+
+Attach event handlers using the `on*` props pattern:
 
 ```javascript
-import { div, h1, button } from './src/utils/helpers.js';
-
-function Counter() {
-  const count = app.state.getState('count');
-  
-  return div({ class: 'counter' },
-    h1(`Count: ${count}`),
-    button({ 
-      onclick: () => app.state.setState('count', count + 1) 
-    }, 'Increment')
-  );
-}
-```
-
-### Routing Example
-
-```javascript
-const app = new MiniFramework({
-  container: '#app',
-  routes: {
-    '/': () => HomePage(),
-    '/about': () => AboutPage(),
-    '/user/:id': (params) => UserPage(params)
+const button = createElement('button', {
+  onclick: (e) => {
+    console.log('Button clicked!');
+  },
+  onkeydown: (e) => {
+    if (e.key === 'Enter') {
+      console.log('Enter pressed!');
+    }
   }
+}, ['Click me']);
+```
+
+Supported events:
+- `onclick` - Click events
+- `onkeydown` - Key down events
+- `onkeyup` - Key up events
+- `onchange` - Change events
+- `oninput` - Input events
+- `onsubmit` - Form submit events
+
+### 3. State Management
+
+Create and manage application state with the `Store` class:
+
+```javascript
+import { Store } from './src/framework.js';
+
+// Create store with initial state
+const store = new Store({
+  count: 0,
+  user: { name: 'John' }
+});
+
+// Get current state
+const currentState = store.getState();
+
+// Update state (merge)
+store.setState({ count: 1 });
+
+// Update state (function)
+store.updateState(state => ({
+  ...state,
+  count: state.count + 1
+}));
+
+// Subscribe to changes
+const unsubscribe = store.subscribe((newState) => {
+  console.log('State updated:', newState);
 });
 ```
 
-## Installation
+### 4. Components
 
-### From Source
+Create functional components that receive props:
 
-```bash
-git clone <repository-url>
-cd mini-framework
-npm install
-npm run build
+```javascript
+function Counter(props) {
+  const { count, onIncrement } = props;
+  
+  return createElement('div', {}, [
+    createElement('h2', {}, [`Count: ${count}`]),
+    createElement('button', {
+      onclick: onIncrement
+    }, ['Increment'])
+  ]);
+}
+
+// Connect component to store
+import { connect } from './src/framework.js';
+
+const ConnectedCounter = connect(Counter, store, (state) => ({
+  count: state.count,
+  onIncrement: () => store.updateState(s => ({ ...s, count: s.count + 1 }))
+}));
 ```
 
-### Use in Browser
+### 5. Routing
 
-```html
-<script src="dist/mini-framework.js"></script>
-<script>
-  const app = new MiniFramework({ container: '#app' });
-  app.init();
-</script>
+Set up client-side routing with the `Router` class:
+
+```javascript
+import { Router } from './src/framework.js';
+
+const router = new Router();
+
+// Add routes
+router
+  .addRoute('#/', () => {
+    console.log('Home page');
+  })
+  .addRoute('#/about', () => {
+    console.log('About page');
+  })
+  .addRoute('#/contact', () => {
+    console.log('Contact page');
+  });
+
+// Handle 404
+router.setNotFound((path) => {
+  console.log('Page not found:', path);
+});
+
+// Initialize router
+router.init();
+
+// Navigate programmatically
+router.navigate('#/about');
 ```
 
-## Documentation
+### 6. Creating Applications
 
-- 📖 [Getting Started Guide](docs/GETTING_STARTED.md)
-- 📋 [API Reference](docs/API.md)
-- 🏗️ [Architecture Guide](docs/ARCHITECTURE.md)
-- ✨ [Best Practices](docs/BEST_PRACTICES.md)
-- 💡 [Examples](docs/EXAMPLES.md)
+Use `createApp` to bootstrap your application:
 
-## Project Structure
+```javascript
+import { createApp, Store, Router } from './src/framework.js';
 
-```
-mini-framework/
-├── src/
-│   ├── core/                 # Core framework modules
-│   │   ├── component.js      # Main framework orchestrator
-│   │   ├── dom.js            # Virtual DOM implementation
-│   │   ├── state.js          # State management system
-│   │   ├── router.js         # Routing system
-│   │   ├── events.js         # Event management
-│   │   └── ...
-│   ├── utils/                # Utility functions
-│   │   ├── helpers.js        # HTML helpers and utilities
-│   │   ├── logger.js         # Logging system
-│   │   └── ...
-│   └── index.js              # Main entry point
-├── examples/
-│   └── todoMVC/              # Complete TodoMVC implementation
-├── docs/                     # Comprehensive documentation
-├── tests/                    # Test files (unit & integration)
-├── dist/                     # Built files
-└── coverage/                 # Test coverage reports
+function App(state) {
+  return createElement('div', {}, [
+    createElement('h1', {}, ['My App']),
+    createElement('p', {}, [`Current route: ${state.currentRoute}`])
+  ]);
+}
+
+const store = new Store({ currentRoute: 'home' });
+const router = new Router();
+
+const app = createApp(App, { store, router });
+app.mount('#app');
 ```
 
-## Development
+## Architecture
 
-### Setup
+### Virtual DOM System
 
-```bash
-# Install dependencies
-npm install
+The framework uses a lightweight virtual DOM implementation:
 
-# Start development with hot reload
-npm run dev
+- **VNode**: Virtual node representation with tag, props, and children
+- **Diffing**: Compares old and new virtual trees to minimize DOM updates
+- **Patching**: Applies only necessary changes to the real DOM
 
-# Run tests
-npm test
+### Event System
 
-# Run tests with UI
-npm run test:ui
+Custom event delegation system:
 
-# Generate coverage report
-npm run test:coverage
-```
+- **Global Delegation**: Single event listeners on document for each event type
+- **Event Registry**: Maps DOM elements to their event handlers
+- **Bubbling Support**: Events bubble up through the DOM tree naturally
 
-### Code Quality
+### State Management
 
-```bash
-# Lint code
-npm run lint
+Reactive state system:
 
-# Fix linting issues
-npm run lint:fix
+- **Centralized Store**: Single source of truth for application state
+- **Subscriptions**: Components automatically re-render on state changes
+- **Immutable Updates**: State updates create new state objects
 
-# Format code
-npm run format
+### Routing
 
-# Check formatting
-npm run format:check
+Hash-based routing system:
 
-# Run all checks
-npm run check
-```
+- **History API**: Uses browser history for navigation
+- **Route Matching**: Simple string matching for routes
+- **Link Interception**: Automatically handles internal link clicks
 
-### Build
+## TodoMVC Example
 
-```bash
-# Development build
-npm run build
+The included TodoMVC implementation demonstrates all framework features:
 
-# Production build (minified)
-npm run build:prod
+- **Components**: `TodoApp`, `TodoItem`
+- **State**: Todos list and current filter
+- **Events**: Add, toggle, delete todos
+- **Routing**: Filter todos by status (all/active/completed)
 
-# Serve locally
-npm run serve
-```
+### Running the Example
 
-## Examples
+1. Open `example/index.html` in a web browser
+2. Add todos by typing and pressing Enter
+3. Toggle completion by clicking checkboxes
+4. Filter todos using the footer links
+5. Clear completed todos with the "Clear completed" button
 
-### TodoMVC Implementation
+## API Reference
 
-A complete TodoMVC implementation demonstrating all framework capabilities:
+### createElement(tag, props, children)
 
-- ✅ Add, edit, delete todos
-- ✅ Mark todos as completed
-- ✅ Filter by All/Active/Completed
-- ✅ Clear completed todos
-- ✅ URL routing for filters
-- ✅ localStorage persistence
-- ✅ Keyboard navigation
-- ✅ Accessibility features
+Creates a virtual DOM element.
 
-[View TodoMVC Example](examples/todoMVC/)
+- `tag` (string): HTML tag name
+- `props` (object): Element attributes and event handlers
+- `children` (array): Child elements or text
 
-### Performance Metrics
+### Store
 
-The framework is designed for performance:
+#### Constructor
+- `new Store(initialState)`: Creates a new store
 
-- **Bundle Size**: 72KB uncompressed, ~20KB gzipped
-- **Runtime Performance**: Efficient virtual DOM with minimal re-renders
-- **Memory Usage**: Event delegation and weak references prevent leaks
-- **Startup Time**: Fast initialization with lazy loading support
+#### Methods
+- `getState()`: Returns current state
+- `setState(newState)`: Merges new state with current state
+- `updateState(fn)`: Updates state using a function
+- `subscribe(listener)`: Subscribes to state changes
+
+### Router
+
+#### Constructor
+- `new Router()`: Creates a new router
+
+#### Methods
+- `addRoute(path, handler)`: Adds a route
+- `setNotFound(handler)`: Sets 404 handler
+- `navigate(path, replace)`: Navigates to a route
+- `init()`: Initializes the router
+
+### connect(component, store, mapStateToProps)
+
+Connects a component to the store.
+
+- `component` (function): Component function
+- `store` (Store): Store instance
+- `mapStateToProps` (function): Maps state to component props
+
+### createApp(rootComponent, options)
+
+Creates an application instance.
+
+- `rootComponent` (function): Root component
+- `options` (object): Configuration with `store` and `router`
 
 ## Browser Support
 
-- ✅ Chrome/Chromium (latest)
-- ✅ Firefox (latest)
-- ✅ Safari (latest)
-- ✅ Edge (latest)
-- ⚠️ IE11 (with polyfills)
+- Modern browsers with ES6+ support
+- Chrome 60+
+- Firefox 55+
+- Safari 12+
+- Edge 79+
 
-## Testing
+## Performance
 
-Comprehensive test suite with high coverage:
+The framework is designed for performance:
 
-```bash
-# Run all tests
-npm test
-
-# Run specific test file
-npm test tests/core/state.test.js
-
-# Watch mode
-npm run test:watch
-
-# Coverage report
-npm run test:coverage
-```
-
-### Test Coverage
-
-- **State Management**: 95% coverage
-- **DOM Abstraction**: 90% coverage
-- **Router System**: 85% coverage
-- **Event Handling**: 90% coverage
-- **Integration Tests**: TodoMVC functionality
+- **Minimal Bundle Size**: ~5KB minified
+- **Efficient Diffing**: Only updates changed DOM nodes
+- **Event Delegation**: Single event listeners for better performance
+- **Immutable State**: Prevents unnecessary re-renders
 
 ## Contributing
 
 1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Run tests (`npm test`)
-4. Run linting (`npm run check`)
-5. Commit your changes (`git commit -m 'Add amazing feature'`)
-6. Push to the branch (`git push origin feature/amazing-feature`)
-7. Open a Pull Request
-
-## Status
-
-✅ **Production Ready** - The framework has comprehensive tests, documentation, and real-world examples.
-
-### Completed Features
-- ✅ Core framework architecture
-- ✅ Virtual DOM with efficient diffing
-- ✅ Reactive state management
-- ✅ Advanced routing system
-- ✅ Event handling and delegation
-- ✅ Complete TodoMVC implementation
-- ✅ Comprehensive testing suite (80%+ coverage)
-- ✅ Complete API documentation
-- ✅ Development tooling (linting, formatting)
-- ✅ Performance optimizations
-- ✅ Error boundaries and debugging tools
-
-### Framework Highlights
-
-**State Management**
-- Immutable updates with automatic batching
-- Path-specific subscriptions
-- Computed properties with dependency tracking
-- Middleware support for custom transformations
-- Optional persistence and history tracking
-
-**Virtual DOM**
-- Efficient diffing algorithm
-- Key-based reconciliation for lists
-- Event delegation for performance
-- Memory leak prevention
-
-**Router System**
-- History API and hash routing
-- Route parameters and wildcards
-- Route guards and lazy loading
-- Animated transitions
-- Nested routing support
-
-**Developer Experience**
-- Comprehensive error messages
-- Debug mode with logging
-- Hot reloading support
-- TypeScript-friendly with JSDoc
-- Rich ecosystem of helper functions
-
-## Benchmarks
-
-Performance comparison with vanilla JavaScript:
-
-| Operation | Mini Framework | Vanilla JS | Overhead |
-|-----------|----------------|------------|----------|
-| Initial Render (1000 items) | 12ms | 8ms | +50% |
-| Update (100 items) | 3ms | 5ms | -40% |
-| Memory Usage | 2.1MB | 1.8MB | +16% |
-
-*Benchmarks run on Chrome 91, MacBook Pro M1*
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) file for details.
+MIT License - feel free to use this framework in your projects!
 
-## Acknowledgments
+## Why This Framework?
 
-- Inspired by modern frameworks like React, Vue, and Svelte
-- TodoMVC specification for comprehensive example
-- The JavaScript community for best practices and patterns
+This framework was built to demonstrate:
 
----
+- **Understanding of Frontend Concepts**: Virtual DOM, state management, routing
+- **Vanilla JavaScript Skills**: No external dependencies
+- **Architecture Design**: Clean, modular code structure
+- **Performance Optimization**: Efficient DOM updates and event handling
 
-**Mini Framework** - *Lightweight. Modern. Zero Dependencies.*
+Perfect for learning how modern frameworks work under the hood!
