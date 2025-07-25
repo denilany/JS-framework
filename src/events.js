@@ -4,7 +4,7 @@ let nextHandlerId = 1;
 
 // Initialize global event delegation
 export function initEventSystem() {
-  const eventTypes = ['click', 'input', 'change', 'keyup', 'keydown', 'submit'];
+  const eventTypes = ['click', 'dblclick', 'input', 'change', 'keyup', 'keydown', 'submit', 'blur', 'focus'];
   
   eventTypes.forEach(type => {
     document.addEventListener(type, event => {
