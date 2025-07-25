@@ -24,7 +24,8 @@ const actions = {
         {
           id: Date.now(),
           text,
-          completed: false
+          completed: false,
+          editing: false
         }
       ]
     }));
@@ -43,6 +44,38 @@ const actions = {
     store.updateState(state => ({
       ...state,
       todos: state.todos.filter(todo => todo.id !== id)
+    }));
+  },
+  
+  editTodo(id) {
+    store.updateState(state => ({
+      ...state,
+      todos: state.todos.map(todo => 
+        todo.id === id ? { ...todo, editing: true } : { ...todo, editing: false }
+      )
+    }));
+  },
+  
+  updateTodo(id, text) {
+    if (!text.trim()) {
+      actions.removeTodo(id);
+      return;
+    }
+    
+    store.updateState(state => ({
+      ...state,
+      todos: state.todos.map(todo => 
+        todo.id === id ? { ...todo, text, editing: false } : todo
+      )
+    }));
+  },
+  
+  cancelEdit(id) {
+    store.updateState(state => ({
+      ...state,
+      todos: state.todos.map(todo => 
+        todo.id === id ? { ...todo, editing: false } : todo
+      )
     }));
   },
   
@@ -142,8 +175,10 @@ function TodoApp(state) {
 }
 
 function TodoItem(todo) {
+  const classes = [todo.completed && 'completed', todo.editing && 'editing'].filter(Boolean).join(' ');
+  
   return createElement('li', { 
-    class: todo.completed ? 'completed' : '',
+    class: classes,
     key: todo.id
   }, [
     createElement('div', { class: 'view' }, [
@@ -153,12 +188,29 @@ function TodoItem(todo) {
         checked: todo.completed,
         onchange: () => actions.toggleTodo(todo.id)
       }),
-      createElement('label', {}, [todo.text]),
+      createElement('label', {
+        ondblclick: () => actions.editTodo(todo.id)
+      }, [todo.text]),
       createElement('button', { 
         class: 'destroy',
         onclick: () => actions.removeTodo(todo.id)
       })
-    ])
+    ]),
+    todo.editing ? createElement('input', {
+      class: 'edit',
+      value: todo.text,
+      focus: true,
+      onkeydown: (e) => {
+        if (e.key === 'Enter') {
+          actions.updateTodo(todo.id, e.target.value);
+        } else if (e.key === 'Escape') {
+          actions.cancelEdit(todo.id);
+        }
+      },
+      onblur: (e) => {
+        actions.updateTodo(todo.id, e.target.value);
+      }
+    }) : null
   ]);
 }
 
