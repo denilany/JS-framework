@@ -10,7 +10,7 @@ const storage = {
     }
   },
   
-  load(key, defaultValue = null) {
+  load(key, defaultValue = 'all') {
     try {
       const item = localStorage.getItem(key);
       return item ? JSON.parse(item) : defaultValue;
@@ -50,7 +50,7 @@ const actions = {
         }
       ]
     }));
-    
+       
     // Save to localStorage
     const newState = store.getState();
     storage.save('todos', newState.todos);
@@ -63,7 +63,7 @@ const actions = {
         todo.id === id ? { ...todo, completed: !todo.completed } : todo
       )
     }));
-    
+
     const newState = store.getState();
     storage.save('todos', newState.todos);
   },
@@ -134,6 +134,8 @@ const actions = {
       ...state,
       filter
     }));
+    
+    storage.save('filter', filter);
     
     storage.save('filter', filter);
   }

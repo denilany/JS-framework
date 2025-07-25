@@ -10,7 +10,7 @@ const storage = {
     }
   },
   
-  load(key, defaultValue = null) {
+  load(key, defaultValue = 0) {
     try {
       const item = localStorage.getItem(key);
       return item ? JSON.parse(item) : defaultValue;
