@@ -7,7 +7,7 @@ Welcome to the Vanilla JS Framework! This guide will help you set up and create 
 ### Option 1: Clone the Repository
 ```bash
 git clone https://learn.zone01kisumu.ke/git/danyonyi/mini-framework.git
-cd vanilla-js-framework
+cd mini-framework
 ```
 
 ### Option 2: Download and Include
